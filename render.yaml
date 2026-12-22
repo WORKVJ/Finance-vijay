@@ -1,0 +1,18 @@
+# Render blueprint. In Render: New → Blueprint → choose this repository.
+# Render asks for the two values marked "sync: false" while it sets up.
+services:
+  - type: web
+    name: paisa-planner
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # A Postgres link, for example from neon.tech (free, does not expire).
+      # Leave it out and the app still runs, but loses its data on every restart.
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_USERNAME
+        value: vijay
+      # The password for the first login. Pick a strong one: this site is public.
+      - key: APP_PASSWORD
+        sync: false
