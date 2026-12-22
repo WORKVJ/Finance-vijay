@@ -385,6 +385,32 @@ code {
   width: 250px;
 }
 
+/* Phones: pin dropdowns to the top bar's edges, not to the button, so they
+   never run off the screen. */
+@media (max-width: 640px) {
+  .topbar .popover-wrap {
+    position: static;
+  }
+
+  .topbar .popover {
+    top: calc(100% + 6px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: calc(100dvh - 64px - var(--tabbar-h) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .topbar .popover.narrow {
+    left: auto;
+    width: min(270px, calc(100vw - 20px));
+  }
+
+  .pop-alert {
+    padding: 12px 10px;
+    font-size: 0.9rem;
+  }
+}
+
 .popover-head {
   display: flex;
   align-items: center;
