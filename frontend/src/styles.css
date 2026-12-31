@@ -1905,6 +1905,21 @@ a.pop-alert:hover {
   color: var(--critical-ink);
 }
 
+/* ---- Total kadam ---------------------------------------------------------- */
+
+.debt-total {
+  margin: 2px 0 6px;
+  font-size: 2.1rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--critical-ink);
+}
+
+.debts .note {
+  margin-top: 10px;
+}
+
 /* ---- Accounts ------------------------------------------------------------- */
 
 .acct {
@@ -2705,4 +2720,8 @@ input[type='range'] {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.nowrap {
+  white-space: nowrap;
 }

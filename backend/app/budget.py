@@ -57,6 +57,49 @@ def applies_in_month(rec, month: str) -> bool:
     return True
 
 
+DEBT_CATEGORIES = ("emi", "loan")
+
+
+def _months_between(first: str, last: str) -> int:
+    """Months from `first` to `last`, both counted ("2027-01" to "2027-01" is 1)."""
+    y1, m1 = (int(x) for x in first.split("-"))
+    y2, m2 = (int(x) for x in last.split("-"))
+    return (y2 - y1) * 12 + (m2 - m1) + 1
+
+
+def debt_overview(month: str, recurring, payments) -> dict:
+    """Total still owed ("kadam") on EMIs and loans.
+
+    Known only for payments with a last month: amount x payments left, where
+    this month's payment no longer counts once it is marked paid. Payments
+    without a last month are listed so the user can add one.
+    """
+    items, open_ended = [], []
+    for rec in recurring:
+        if not rec.active or rec.category not in DEBT_CATEGORIES:
+            continue
+        if not rec.end_month:
+            open_ended.append({"id": rec.id, "name": rec.name, "amount": _money(rec.amount)})
+            continue
+        first = max(month, rec.start_month or month)
+        left = _months_between(first, rec.end_month)
+        if first == month and rec.id in payments:
+            left -= 1
+        if left <= 0:
+            continue
+        items.append({
+            "id": rec.id, "name": rec.name, "amount": _money(rec.amount), "payments_left": left,
+            "left": _money(rec.amount * left), "last_month": rec.end_month,
+        })
+    items.sort(key=lambda d: (d["last_month"], -d["left"]))
+    return {
+        "total": _money(sum(d["left"] for d in items)),
+        "items": items,
+        "open_ended": sorted(open_ended, key=lambda d: -d["amount"]),
+        "open_ended_monthly": _money(sum(d["amount"] for d in open_ended)),
+    }
+
+
 def suggest_savings(income: float, fixed: float, percent: float) -> float:
     """Save `percent` of income, but never more than half of the money left after
     fixed payments. Rounded down to the nearest 100."""
@@ -332,4 +375,5 @@ def build_summary(
         "categories": categories,
         "documents_expiring": expiring,
         "alerts": alerts,
+        "debts": debt_overview(month, recurring, payments),
     }

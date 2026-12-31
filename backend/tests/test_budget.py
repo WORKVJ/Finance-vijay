@@ -111,3 +111,18 @@ def test_ended_emi_is_not_counted():
     s = build_summary(date(2027, 4, 10), [NS(amount=10000, active=True)], bills, {}, [], manual(0), {})
     assert s["fixed"] == 0
     assert s["dues"] == []
+
+
+def test_total_debt_counts_payments_left():
+    from app.budget import debt_overview
+
+    bike = rec(1, 5375, 5, end_month="2027-01")
+    friend = rec(2, 3000, 31, category="loan", start_month="2027-01", end_month="2027-01")
+    scooter = rec(3, 8025, 3)  # no last month: listed, not totalled
+    rent = rec(4, 7000, 2, category="rent")  # not a debt
+    d = debt_overview("2026-12", [bike, friend, scooter, rent], payments={1: object()})
+    # Bike: December is paid, so only January is left. Friend: January only.
+    assert [(i["id"], i["payments_left"]) for i in d["items"]] == [(1, 1), (2, 1)]
+    assert d["total"] == 5375 + 3000
+    assert [o["id"] for o in d["open_ended"]] == [3]
+    assert debt_overview("2027-02", [bike, friend], payments={})["total"] == 0

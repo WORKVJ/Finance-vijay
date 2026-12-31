@@ -1,3 +1,4 @@
+import { Debts } from '../components/Debts.jsx'
 import { DueItem } from '../components/DueItem.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Meter, PageHeader, SegmentedBar, StatTile, toneFor } from '../components/ui.jsx'
@@ -263,6 +264,7 @@ export default function Home() {
             <Attention alerts={s.alerts} />
           </div>
           <Dues s={s} />
+          <Debts debts={s.debts} />
           <BankCheck needs={s.account_needs} />
         </div>
         <div className="stack">
